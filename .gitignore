@@ -1,0 +1,16 @@
+# Ignore downloaded content
+PX4/
+AirSim/
+Applications/
+
+# Build artifacts
+*.o
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

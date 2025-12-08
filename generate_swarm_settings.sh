@@ -22,12 +22,13 @@ cat > "$SETTINGS_FILE" << 'HEADER'
     "SettingsVersion": 1.2,
     "SimMode": "Multirotor",
     "ClockType": "SteppableClock",
+    "LocalHostIp": "127.0.0.1",
     "Vehicles": {
 HEADER
 
 # Calculate drone positions in a grid formation
-# Spacing: 3 meters apart
-SPACING=3
+# Spacing: 5 meters apart for better separation
+SPACING=5
 
 for ((i=0; i<NUM_DRONES; i++)); do
     # Calculate grid position (2D array layout)
@@ -40,6 +41,9 @@ for ((i=0; i<NUM_DRONES; i++)); do
     TCP_PORT=$((4560 + i))
     CONTROL_LOCAL=$((14540 + i))
     CONTROL_REMOTE=$((14580 + i))
+    
+    # Each drone needs unique system ID for QGC to distinguish them
+    SYS_ID=$((i + 1))
     
     # Generate vehicle entry
     COMMA=""
@@ -56,18 +60,32 @@ for ((i=0; i<NUM_DRONES; i++)); do
             "TcpPort": $TCP_PORT,
             "ControlPortLocal": $CONTROL_LOCAL,
             "ControlPortRemote": $CONTROL_REMOTE,
+            "LocalHostIp": "127.0.0.1",
             "X": $X, "Y": $Y, "Z": 0,
             "Sensors": {
                 "Barometer": {
                     "SensorType": 1,
                     "Enabled": true,
                     "PressureFactorSigma": 0.0001825
+                },
+                "Imu": {
+                    "SensorType": 2,
+                    "Enabled": true
+                },
+                "Gps": {
+                    "SensorType": 3,
+                    "Enabled": true
+                },
+                "Magnetometer": {
+                    "SensorType": 4,
+                    "Enabled": true
                 }
             },
             "Parameters": {
                 "NAV_RCL_ACT": 0,
                 "NAV_DLL_ACT": 0,
-                "COM_RCL_EXCEPT": 4
+                "COM_RCL_EXCEPT": 4,
+                "MAV_SYS_ID": $SYS_ID
             }
         }$COMMA
 EOF
@@ -81,11 +99,11 @@ FOOTER
 
 echo "✓ Created $SETTINGS_FILE with $NUM_DRONES drone(s)"
 echo ""
-echo "Drone positions:"
+echo "Drone configuration:"
 for ((i=0; i<NUM_DRONES; i++)); do
     ROW=$((i / 4))
     COL=$((i % 4))
     X=$((COL * SPACING))
     Y=$((ROW * SPACING))
-    echo "  Drone$((i+1)): X=$X, Y=$Y, TCP=$((4560+i))"
+    echo "  Drone$((i+1)): SysID=$((i+1)), X=$X, Y=$Y, TCP=$((4560+i))"
 done

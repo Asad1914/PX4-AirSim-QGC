@@ -16,13 +16,18 @@ mkdir -p "$HOME/Documents/AirSim"
 
 echo "Generating settings for $NUM_DRONES drone(s)..."
 
-# Start JSON
+# Start JSON with OriginGeopoint for GPS coordinates (Seattle area)
 cat > "$SETTINGS_FILE" << 'HEADER'
 {
     "SettingsVersion": 1.2,
     "SimMode": "Multirotor",
     "ClockType": "SteppableClock",
     "LocalHostIp": "127.0.0.1",
+    "OriginGeopoint": {
+        "Latitude": 47.641468,
+        "Longitude": -122.140165,
+        "Altitude": 122.0
+    },
     "Vehicles": {
 HEADER
 
@@ -98,6 +103,8 @@ cat >> "$SETTINGS_FILE" << 'FOOTER'
 FOOTER
 
 echo "✓ Created $SETTINGS_FILE with $NUM_DRONES drone(s)"
+echo ""
+echo "GPS Origin: 47.641468, -122.140165 (Seattle area)"
 echo ""
 echo "Drone configuration:"
 for ((i=0; i<NUM_DRONES; i++)); do
